@@ -61,6 +61,11 @@ The pipeline follows bronze → silver → gold layers and ends in a star schema
 
 **Reconciliation:** the SQL results match the independent pandas check in `validate_patterns.py` for all 25 suppliers: same due lines, same on-time rate, same open overdue lines, and 80.2% overall.
 
+### Lineage
+
+![dbt lineage graph: SAP raw tables to staging, FIFO allocation, star schema marts](docs/lineage.png)
+
+
 ## How to run
 
 ```bash

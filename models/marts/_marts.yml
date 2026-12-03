@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: dim_supplier
+    description: "Supplier dimension. One row per supplier."
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+
+  - name: dim_material
+    description: "Material dimension. One row per material."
+    columns:
+      - name: material_id
+        data_tests: [unique, not_null]
+
+  - name: dim_date
+    description: "Calendar dimension. One row per day covering every PO, promised and receipt date."
+    columns:
+      - name: date_day
+        data_tests: [unique, not_null]
+
+  - name: fct_schedule_lines
+    description: >
+      Delivery-performance fact. Grain: one row per schedule line (promised delivery
+      of a PO item). Strict on-time rule: the full scheduled quantity received on or
+      before the promised date. As-of date: var('as_of_date').
+    columns:
+      - name: schedule_line_key
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_supplier'), field: supplier_id}}
+      - name: material_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_material'), field: material_id}}
+      - name: promised_date
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_date'), field: date_day}}
+      - name: is_due
+        description: "Promised date on or before the as-of date."
+      - name: is_on_time
+        description: "Full quantity received on or before the promised date."
+      - name: is_open_overdue
+        description: "Due but not fully received by the as-of date."
+      - name: days_late
+        description: "Full receipt date minus promised date, for completed lines (negative = early)."
+      - name: days_overdue
+        description: "As-of date minus promised date, for open overdue lines."
+      - name: overdue_age_band
+        data_tests:
+          - accepted_values: {arguments: {values: ['1-7 days', '8-30 days', 'over 30 days']}}
+      - name: lead_time_days
+        description: "PO date to full receipt, for completed lines."
+
+  - name: fct_goods_receipts
+    description: "Goods-receipt fact. One row per receipt posting."
+    columns:
+      - name: material_document
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_supplier'), field: supplier_id}}

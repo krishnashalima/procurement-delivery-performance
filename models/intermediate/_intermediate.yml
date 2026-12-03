@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_schedule_line_receipts
+    description: >
+      Goods receipts allocated to schedule lines first in, first out. One row per
+      schedule line, with the quantity received against it and the date it was fully received.
+    columns:
+      - name: schedule_line_key
+        data_tests: [unique, not_null]
+      - name: received_qty
+        description: "Quantity received against this line, between 0 and the scheduled quantity."
+      - name: full_receipt_date
+        description: "First receipt date on which the line's full quantity had arrived; null if not yet complete."

@@ -1,0 +1,9 @@
+# Local profile: dbt writes everything into one DuckDB file in this folder.
+# Run dbt from the repo root with:  dbt build --profiles-dir .
+procurement:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: procurement.duckdb
+      threads: 4

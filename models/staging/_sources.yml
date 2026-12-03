@@ -1,0 +1,24 @@
+version: 2
+
+# Raw CSVs written by src/generate_data.py, read directly by DuckDB.
+# Everything is read as text first, so leading zeros in SAP keys
+# (supplier 0000100001, item 00010) are kept; staging models cast types.
+
+sources:
+  - name: sap_raw
+    description: Synthetic, SAP-shaped purchasing tables (bronze layer).
+    meta:
+      external_location: "read_csv('data/raw/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: lfa1
+        description: Supplier (vendor) master.
+      - name: mara
+        description: Material master (material text included for simplicity; in SAP it lives in MAKT).
+      - name: ekko
+        description: Purchase order header.
+      - name: ekpo
+        description: Purchase order item.
+      - name: eket
+        description: Schedule lines, i.e. promised delivery dates and quantities per PO item.
+      - name: ekbe
+        description: Purchase order history, goods receipts only (VGABE = '1', movement type 101).

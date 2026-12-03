@@ -1,0 +1,63 @@
+version: 2
+
+models:
+  - name: stg_sap__suppliers
+    description: "Supplier master (LFA1), renamed and typed. One row per supplier."
+    columns:
+      - name: supplier_id
+        description: "Supplier number (LFA1.LIFNR)."
+        data_tests: [unique, not_null]
+
+  - name: stg_sap__materials
+    description: "Material master (MARA + text). One row per material."
+    columns:
+      - name: material_id
+        description: "Material number (MARA.MATNR)."
+        data_tests: [unique, not_null]
+
+  - name: stg_sap__po_headers
+    description: "Purchase order header (EKKO). One row per PO."
+    columns:
+      - name: po_number
+        description: "PO number (EKKO.EBELN)."
+        data_tests: [unique, not_null]
+      - name: supplier_id
+        data_tests:
+          - not_null
+          - relationships: {arguments: {to: ref('stg_sap__suppliers'), field: supplier_id}}
+
+  - name: stg_sap__po_items
+    description: "Purchase order item (EKPO). One row per PO item."
+    columns:
+      - name: po_item_key
+        description: "PO number + item (EBELN-EBELP)."
+        data_tests: [unique, not_null]
+      - name: po_number
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_sap__po_headers'), field: po_number}}
+      - name: material_id
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_sap__materials'), field: material_id}}
+
+  - name: stg_sap__schedule_lines
+    description: "Schedule lines (EKET). One row per promised delivery of a PO item."
+    columns:
+      - name: schedule_line_key
+        description: "PO number + item + schedule line (EBELN-EBELP-ETENR)."
+        data_tests: [unique, not_null]
+      - name: po_item_key
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_sap__po_items'), field: po_item_key}}
+      - name: promised_date
+        description: "Promised delivery date (EKET.EINDT)."
+        data_tests: [not_null]
+
+  - name: stg_sap__goods_receipts
+    description: "Goods receipts from PO history (EKBE, VGABE = '1'). One row per receipt posting."
+    columns:
+      - name: material_document
+        description: "Material document number (EKBE.BELNR)."
+        data_tests: [unique, not_null]
+      - name: po_item_key
+        data_tests:
+          - relationships: {arguments: {to: ref('stg_sap__po_items'), field: po_item_key}}

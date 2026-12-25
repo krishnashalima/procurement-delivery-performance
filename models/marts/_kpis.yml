@@ -1,0 +1,11 @@
+version: 2
+
+models:
+  - name: mart_supplier_on_time
+    description: "Delivery KPIs per supplier. Strict on-time rule, due lines only."
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+      - name: on_time_pct
+        description: "Share of due lines fully received on or before the promised date."
+        data_tests: [not_null]

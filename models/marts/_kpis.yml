@@ -9,3 +9,13 @@ models:
       - name: on_time_pct
         description: "Share of due lines fully received on or before the promised date."
         data_tests: [not_null]
+
+  - name: mart_open_overdue_lines
+    description: "Action list of overdue deliveries that have not fully arrived. One row per schedule line."
+    columns:
+      - name: schedule_line_key
+        data_tests: [unique, not_null]
+      - name: overdue_age_band
+        data_tests: [not_null]
+      - name: open_value_eur
+        description: "Value of the quantity still missing."

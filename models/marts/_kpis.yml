@@ -19,3 +19,18 @@ models:
         data_tests: [not_null]
       - name: open_value_eur
         description: "Value of the quantity still missing."
+
+  - name: mart_supplier_delivery_quality
+    description: "Days late, quantity accuracy and lead time per supplier. Due lines only."
+    columns:
+      - name: supplier_id
+        data_tests: [unique, not_null]
+      - name: avg_days_late
+        description: "Average days late of delivered lines. Early deliveries count as 0."
+      - name: p90_days_late
+        description: "90% of delivered lines were at most this many days late."
+      - name: qty_accuracy_pct
+        description: "Received as a share of ordered quantity, for lines due 60 or more days ago with at least one receipt."
+        data_tests: [not_null]
+      - name: avg_lead_time_days
+        description: "Average days from purchase order to full receipt."

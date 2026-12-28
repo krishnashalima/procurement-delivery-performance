@@ -53,11 +53,11 @@ The pipeline follows bronze → silver → gold layers and ends in a star schema
 | Bronze (sources) | Raw CSVs read straight from `data/raw/` (all columns as text, so leading zeros in SAP keys survive) | — |
 | Silver (staging) | `stg_sap__suppliers`, `stg_sap__materials`, `stg_sap__po_headers`, `stg_sap__po_items`, `stg_sap__schedule_lines`, `stg_sap__goods_receipts`: SAP field names renamed (e.g. `EINDT` → `promised_date`) and typed | views |
 | Silver (intermediate) | `int_schedule_line_receipts`: goods receipts allocated to schedule lines first in, first out | view |
-| Gold (marts) | `fct_schedule_lines` (grain: schedule line), `fct_goods_receipts` (grain: receipt posting), `dim_supplier`, `dim_material`, `dim_date`, `mart_supplier_on_time` (KPIs per supplier), `mart_open_overdue_lines` (action list of overdue deliveries) | tables |
+| Gold (marts) | `fct_schedule_lines` (grain: schedule line), `fct_goods_receipts` (grain: receipt posting), `dim_supplier`, `dim_material`, `dim_date`, `mart_supplier_on_time` (KPIs per supplier), `mart_open_overdue_lines` (action list of overdue deliveries), `mart_supplier_delivery_quality` (days late, quantity accuracy, lead time) | tables |
 
 `fct_schedule_lines` carries the KPI flags: `is_due`, `is_on_time` (strict rule), `is_open_overdue`, `days_late`, `days_overdue`, `overdue_age_band` and `lead_time_days`. The as-of date is a dbt variable (`as_of_date`), so every run gives the same results.
 
-**Tests (46):** unique and not-null keys at every layer, relationships from facts to dimensions and from items to headers, accepted values for the age bands.
+**Tests (50):** unique and not-null keys at every layer, relationships from facts to dimensions and from items to headers, accepted values for the age bands.
 
 **Reconciliation:** the SQL results match the independent pandas check in `validate_patterns.py` for all 25 suppliers: same due lines, same on-time rate, same open overdue lines, and 80.2% overall.
 
